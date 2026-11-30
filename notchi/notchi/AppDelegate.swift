@@ -47,6 +47,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate, SP
         AppSettings.registerDefaults()
         guard !isRunningTests else { return }
 
+#if DEBUG || NOTCHI_BENCH
+        if let scenario = BenchmarkMode.scenario {
+            startBenchmarkMode(scenario)
+            return
+        }
+#endif
+
         NSApplication.shared.setActivationPolicy(.accessory)
         setupNotchWindow()
         globalShortcutService.start()
@@ -83,11 +90,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate, SP
         }
     }
 
+#if DEBUG || NOTCHI_BENCH
+    // Only the notch window: no hooks, socket, usage polling, updater or shortcuts, so a
+    // benchmark run neither touches the real installation nor adds work of its own.
+    private func startBenchmarkMode(_ scenario: BenchmarkMode.Scenario) {
+        NSApplication.shared.setActivationPolicy(.accessory)
+        setupNotchWindow()
+        observeScreenChanges()
+        observePanelExpansionChanges()
+        if case .session(let task) = scenario {
+            SessionStore.shared.pinBenchmarkSession(task: task)
+        }
+    }
+#endif
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+#if DEBUG || NOTCHI_BENCH
+        guard BenchmarkMode.scenario == nil else { return }
+#endif
         removeMinimizeShortcutGuard()
         globalShortcutService.stop()
         integrationCoordinator.stop()

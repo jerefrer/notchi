@@ -502,6 +502,19 @@ final class SessionStore {
         }
     }
 
+#if DEBUG || NOTCHI_BENCH
+    /// Benchmark-only: one session pinned in `task`, with no hook, git refresh or process monitor behind it.
+    func pinBenchmarkSession(task: NotchiTask) {
+        let session = getOrCreateSession(
+            sessionKey: ProviderSessionKey(provider: .claude, rawSessionId: "notchi-benchmark"),
+            cwd: "/tmp/notchi-benchmark",
+            isInteractive: true,
+            sessionStartTime: nil
+        )
+        session.updateTask(task)
+    }
+#endif
+
     func dismissSession(_ sessionKey: ProviderSessionKey) {
         if let requestId = sessions[sessionKey]?.pendingQuestionResponseContext?.requestId {
             HookInteractionResponseBroker.shared.abandonWait(requestId: requestId)
