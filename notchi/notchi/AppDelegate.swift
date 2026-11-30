@@ -101,6 +101,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate, SP
         if case .session(let task) = scenario {
             SessionStore.shared.pinBenchmarkSession(task: task)
         }
+        if BenchmarkMode.forcesExpanded {
+            NotchPanelManager.shared.expand()
+        } else if BenchmarkMode.forcesHover {
+            // After the pinned session's count change has resynced hover with the real pointer.
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1))
+                NotchPanelManager.shared.forceCollapsedHoverForBenchmark()
+            }
+        }
     }
 #endif
 

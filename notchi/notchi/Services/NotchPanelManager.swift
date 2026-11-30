@@ -460,6 +460,14 @@ final class NotchPanelManager {
         collapsedMode = newMode
     }
 
+#if DEBUG || NOTCHI_BENCH
+    /// Benchmark-only: shows the collapsed hover state without a pointer over the notch.
+    func forceCollapsedHoverForBenchmark() {
+        guard !isExpanded else { return }
+        isCollapsedHovered = true
+    }
+#endif
+
     private func setCollapsedHovered(_ newValue: Bool) {
         guard isCollapsedHovered != newValue else { return }
         isCollapsedHovered = newValue
